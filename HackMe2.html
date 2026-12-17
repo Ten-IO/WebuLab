@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en" id="top">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>HackMe2 · Web challenge walkthrough</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #06080e;
+            --fg: #f3f1ec;
+            --text: #d1d2d6;
+            --sub: #a9adb5;
+            --gold: #d8c9a3;
+            --line: #25282f;
+            --tech: "Monaspace Neon", monospace;
+            --top: 66px;
+            --gap: clamp(54px, 8vw, 128px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-padding-top: calc(var(--top) + 20px);
+            scrollbar-width: thin;
+            scrollbar-color: #454851 var(--bg)
+        }
+
+        body {
+            margin: 0;
+            font: 16px/1.72 "Roboto Mono", monospace;
+            letter-spacing: -.019em;
+            background: var(--bg);
+            color: var(--text)
+        }
+
+        a,
+        button {
+            font: inherit;
+            color: inherit;
+            text-decoration: none
+        }
+
+        a:hover,
+        button:hover {
+            color: var(--gold)
+        }
+
+        button {
+            border: 0;
+            background: none;
+            cursor: pointer
+        }
+
+        button:disabled {
+            opacity: .32;
+            cursor: default
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px
+        }
+
+        ::selection {
+            background: var(--gold);
+            color: var(--bg)
+        }
+
+        [hidden],
+        html:not(.ready) .buttons,
+        html[data-motion=off] .replay {
+            display: none !important
+        }
+
+        main,
+        .bar,
+        footer {
+            width: min(1280px, 90%);
+            margin: auto
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .bar,
+        nav,
+        .facts,
+        .chapter-title,
+        .captionhead,
+        footer,
+        .buttons,
+        .home,
+        .motion {
+            display: flex;
+            align-items: center;
+            gap: 20px
+        }
+
+        .bar {
+            height: var(--top);
+            gap: 42px;
+            font-size: 14px
+        }
+
+        nav,
+        .facts,
+        footer,
+        figcaption {
+            color: var(--sub)
+        }
+
+        .home {
+            color: var(--fg)
+        }
+
+        .motion {
+            margin-left: auto;
+            border: 1px solid var(--line);
+            padding: 6px 12px;
+            gap: 8px
+        }
+
+        .motion span,
+        .num,
+        .captionhead b {
+            font-weight: 400;
+            color: var(--gold)
+        }
+
+        .skip {
+            position: fixed;
+            top: -120px
+        }
+
+        .skip:focus {
+            top: 8px;
+            left: 8px;
+            background: var(--bg);
+            z-index: 7
+        }
+
+        h1,
+        h2,
+        p,
+        figure {
+            margin: 0
+        }
+
+        h1,
+        h2 {
+            font-weight: 350;
+            line-height: 1.26;
+            letter-spacing: -.04em;
+            color: var(--fg);
+            text-wrap: balance
+        }
+
+        h1 {
+            font-size: clamp(38px, 4.1vw, 66px)
+        }
+
+        h2 {
+            font-size: clamp(21px, 1.96vw, 30px)
+        }
+
+        p {
+            max-width: 68ch;
+            text-wrap: pretty
+        }
+
+        .lede {
+            padding-top: clamp(36px, 4vw, 64px)
+        }
+
+        .lede p {
+            margin: 18px 0 30px;
+            font-size: clamp(16px, 1.28vw, 19px)
+        }
+
+        .facts,
+        figcaption,
+        button,
+        footer,
+        code,
+        .num {
+            font: 13px/1.65 var(--tech);
+            letter-spacing: 0
+        }
+
+        .facts {
+            border-top: 1px solid var(--line);
+            flex-wrap: wrap;
+            padding-top: 17px
+        }
+
+        .facts span:last-child {
+            margin-left: auto
+        }
+
+        .story {
+            margin-top: clamp(34px, 3.2vw, 58px)
+        }
+
+        .intro {
+            padding-bottom: 44px
+        }
+
+        .intro h2,
+        .result h2 {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0;
+            margin-bottom: 14px
+        }
+
+        .intro p {
+            padding: 19px 22px;
+            border: 1px solid var(--line);
+            font-size: 15px
+        }
+
+        .stage {
+            padding: 27px 0 46px;
+            scroll-margin-top: 12px;
+            border-top: 1px solid var(--line)
+        }
+
+        .chapter-title {
+            align-items: baseline;
+            margin-bottom: 15px
+        }
+
+        .num {
+            min-width: 24px
+        }
+
+        .stage>p {
+            padding-left: 44px
+        }
+
+        .result {
+            padding: 44px 0;
+            display: grid;
+            grid-template-columns: 1fr .82fr;
+            gap: var(--gap);
+            border-top: 1px solid var(--line);
+            font-size: 15px
+        }
+
+        footer {
+            justify-content: space-between;
+            padding: 20px 0;
+            border-top: 1px solid var(--line)
+        }
+
+        .rail {
+            display: none
+        }
+
+        figure {
+            max-width: 540px;
+            margin: 0 auto 20px;
+            width: 100%
+        }
+
+        .plate {
+            display: block;
+            width: 100%;
+            height: auto;
+            fill: none;
+            stroke: #777b85;
+            stroke-width: 1.15;
+            font: 15px var(--tech);
+            letter-spacing: 0
+        }
+
+        .plate text {
+            stroke: none;
+            fill: var(--text)
+        }
+
+        .plate .accent {
+            fill: var(--gold)
+        }
+
+        .plate .hit {
+            fill: #d8c9a31b;
+            stroke: var(--gold)
+        }
+
+        .plate .paper {
+            fill: #151820
+        }
+
+        .plate .wire,
+        .plate .mark {
+            stroke: var(--gold);
+            stroke-width: 1.5
+        }
+
+        .plate .dash {
+            stroke-dasharray: 4 5
+        }
+
+        .plate .dot {
+            fill: var(--gold);
+            stroke: none
+        }
+
+        .captionhead {
+            justify-content: space-between;
+            letter-spacing: .12em;
+            min-height: 44px
+        }
+
+        .buttons {
+            gap: 1px
+        }
+
+        .buttons button {
+            height: 44px;
+            width: 44px;
+            display: grid;
+            place-items: center
+        }
+
+        .buttons svg {
+            height: 18px;
+            width: 18px
+        }
+
+        figcaption {
+            min-height: 90px;
+            margin-top: 12px
+        }
+
+        @media(min-width:901px) {
+            .wide .story {
+                display: block
+            }
+
+            .wide .rail {
+                display: none
+            }
+
+            .wide .stage {
+                display: grid;
+                grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+                grid-template-areas: "heading art" "copy art" "evidence art";
+                column-gap: var(--gap);
+                row-gap: 0;
+                align-items: start;
+                min-height: clamp(300px, 40vh, 470px)
+            }
+
+            .wide .stage:last-child {
+                min-height: max(62vh, 500px)
+            }
+
+            .wide .stage>.chapter-title {
+                grid-area: heading
+            }
+
+            .wide .stage>figure {
+                grid-area: art;
+                position: sticky;
+                top: calc(var(--top) + 24px);
+                max-width: 540px;
+                margin: 0;
+                align-self: start
+            }
+
+            .wide .stage>p {
+                grid-area: copy
+            }
+
+            .wide .stage>.evidence {
+                grid-area: evidence
+            }
+
+            .wide .plate {
+                max-height: max(192px, 100vh - var(--top) - 170px)
+            }
+        }
+
+        @media(max-width:900px) {
+            :root {
+                --top: 58px
+            }
+
+            main,
+            footer {
+                max-width: 660px
+            }
+
+            .stage>p {
+                padding-left: 0
+            }
+
+            .chapter-title,
+            .bar,
+            .facts {
+                gap: 12px
+            }
+
+            .result {
+                grid-template-columns: 1fr;
+                gap: 24px
+            }
+
+            .plate {
+                font-size: 16px
+            }
+
+            .intro p {
+                padding: 16px
+            }
+
+            figcaption {
+                min-height: 0;
+                margin-top: 0
+            }
+
+            body {
+                font-size: 15px
+            }
+        }
+
+        @media(max-width:640px) {
+            nav {
+                display: flex;
+                flex: 1;
+                gap: 8px
+            }
+
+            nav a {
+                font-size: 11px;
+                white-space: nowrap
+            }
+
+            nav a:not([href="#walkthrough"]) {
+                display: none
+            }
+
+            .lede {
+                padding-top: 24px
+            }
+
+            .lede p {
+                margin: 12px 0 16px;
+                font-size: 15px
+            }
+
+            .facts span:first-of-type {
+                font-size: 11px
+            }
+
+            .facts span:nth-of-type(2) {
+                display: none
+            }
+
+            .intro {
+                padding-bottom: 22px
+            }
+
+            .intro h2 {
+                display: none
+            }
+
+            .intro p {
+                border: 0;
+                padding: 0;
+                font-size: 13px
+            }
+
+            .story {
+                margin-top: 20px
+            }
+
+            .facts span:last-child {
+                width: auto
+            }
+
+            .home {
+                font-size: 14px
+            }
+
+            .bar {
+                gap: 6px
+            }
+
+            .motion {
+                font-size: 11px
+            }
+
+            .num {
+                min-width: 18px
+            }
+
+            footer {
+                font-size: 11px
+            }
+        }
+
+        @media(prefers-reduced-motion:no-preference) {
+
+            html[data-motion=on] .stage:not(.play-in)>.chapter-title,
+            html[data-motion=on] .stage:not(.play-in)>figure,
+            html[data-motion=on] .stage:not(.play-in)>p,
+            html[data-motion=on] .stage:not(.play-in)>.evidence {
+                opacity: 0;
+                visibility: hidden
+            }
+
+            html[data-motion=on] .stage.play-in>.chapter-title {
+                animation: section-arrive .48s cubic-bezier(.16, 1, .3, 1) both
+            }
+
+            html[data-motion=on] .stage.play-in>figure {
+                animation: section-arrive .58s cubic-bezier(.16, 1, .3, 1) .04s both
+            }
+
+            html[data-motion=on] .stage.play-in>p {
+                animation: section-arrive .5s cubic-bezier(.16, 1, .3, 1) .1s both
+            }
+
+            html[data-motion=on] .stage.play-in>.evidence {
+                animation: section-arrive .5s cubic-bezier(.16, 1, .3, 1) .16s both
+            }
+
+            html[data-motion=on] .play .draw {
+                animation: draw .7s cubic-bezier(.19, 1, .22, 1) var(--t, 0s) backwards
+            }
+
+            html[data-motion=on] .play .reveal {
+                animation: reveal .62s cubic-bezier(.22, 1, .36, 1) var(--t, 0s) backwards
+            }
+
+            html[data-motion=on] .play .rise {
+                animation: rise .55s cubic-bezier(.16, 1, .3, 1) var(--t, 0s) backwards
+            }
+        }
+
+        @keyframes draw {
+            from {
+                stroke-dasharray: 1;
+                stroke-dashoffset: 1
+            }
+
+            to {
+                stroke-dasharray: 1;
+                stroke-dashoffset: 0
+            }
+        }
+
+        @keyframes reveal {
+            from {
+                clip-path: inset(0 100% 0 0)
+            }
+
+            to {
+                clip-path: inset(0)
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes secret-reveal {
+            from {
+                clip-path: inset(0 100% 0 0);
+                opacity: .25;
+                filter: blur(2px)
+            }
+
+            to {
+                clip-path: inset(0);
+                opacity: 1;
+                filter: blur(0)
+            }
+        }
+
+        @keyframes section-arrive {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+                filter: blur(1px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0)
+            }
+        }
+
+        @media print {
+
+            header,
+            footer,
+            .buttons,
+            .rail {
+                display: none !important
+            }
+
+            .wide .story {
+                display: block
+            }
+
+            .stage,
+            .wide .stage,
+            .wide .stage:last-child {
+                display: block;
+                min-height: 0;
+                break-inside: avoid
+            }
+
+            .plate {
+                max-height: 230px
+            }
+
+            * {
+                animation: none !important;
+                print-color-adjust: exact
+            }
+        }
+    </style>
+    <style id="katari-fit">
+        body {
+            overflow-wrap: anywhere
+        }
+
+        .bar .home {
+            min-width: 0;
+            display: block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis
+        }
+
+        .motion,
+        nav,
+        .back {
+            flex: none
+        }
+
+        .plate .shape {
+            fill: #11141b;
+            stroke: #858991
+        }
+
+        .buttons svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .captionhead {
+            gap: 6px
+        }
+
+        .stage .chapter-title {
+            align-items: baseline
+        }
+    </style>
+    <style id="evidence-detail">
+        .evidence {
+            margin: 24px 0 0 44px;
+            border-top: 1px solid var(--line);
+            padding: 16px 0 0
+        }
+
+        .evidence h3 {
+            margin: 0 0 12px;
+            color: var(--gold);
+            font: 12px/1.5 var(--tech);
+            letter-spacing: .08em;
+            text-transform: uppercase
+        }
+
+        .evrow {
+            display: grid;
+            grid-template-columns: minmax(112px, .28fr) minmax(0, 1fr);
+            gap: 16px;
+            padding: 10px 0;
+            border-top: 1px solid #25282f7a;
+            align-items: start;
+            font-size: 13px;
+            line-height: 1.6
+        }
+
+        .evrow>b {
+            font: 12px/1.6 var(--tech);
+            color: var(--sub);
+            font-weight: 400
+        }
+
+        .evrow code,
+        .evrow span {
+            font: 12px/1.7 var(--tech);
+            color: var(--text);
+            overflow-wrap: anywhere
+        }
+
+        .evrow code {
+            white-space: normal
+        }
+
+        .stage>p {
+            max-width: 74ch
+        }
+
+        .rail figure {
+            max-width: 600px
+        }
+
+        .plate text {
+            font-size: 13px
+        }
+
+        .plate .label {
+            font-size: 15px
+        }
+
+        .plate .micro {
+            font-size: 13px
+        }
+
+        .stage {
+            padding-bottom: 52px
+        }
+
+        .intro p {
+            border-color: var(--line)
+        }
+
+        @media(max-width:900px) {
+            .evidence {
+                margin-left: 0
+            }
+
+            .evrow {
+                grid-template-columns: 1fr;
+                gap: 3px
+            }
+
+            .plate text {
+                font-size: 14px
+            }
+
+            .plate .label {
+                font-size: 16px
+            }
+
+            .plate .micro {
+                font-size: 15px
+            }
+        }
+
+        @media(max-width:480px) {
+            .plate text {
+                font-size: 15px
+            }
+
+            .plate .label {
+                font-size: 17px
+            }
+
+            .plate .micro {
+                font-size: 16px
+            }
+
+            .facts {
+                align-items: flex-start
+            }
+
+            .evrow code,
+            .evrow span {
+                font-size: 11px
+            }
+        }
+
+        @media print {
+            .rail {
+                display: none !important
+            }
+
+            .evidence {
+                break-inside: avoid
+            }
+
+            .stage {
+                break-inside: avoid
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .play * {
+                animation: none !important
+            }
+
+            .disclosure-prompt {
+                transition: none !important
+            }
+
+            .flag-disclosure[open] .disclosure-value,
+            .account-reveal details[open] .recovered-value {
+                animation: none !important;
+                clip-path: inset(0);
+                opacity: 1;
+                filter: none
+            }
+        }
+
+        .plate text.tiny {
+            font-size: 12px;
+            letter-spacing: 0
+        }
+
+        .flag-disclosure,
+        .account-reveal {
+            font: 12px/1.7 var(--tech);
+            color: var(--text)
+        }
+
+        .flag-disclosure summary,
+        .account-reveal summary {
+            display: inline-grid;
+            width: 100%;
+            grid-template-areas: "swap";
+            justify-items: center;
+            align-items: center;
+            cursor: pointer;
+            list-style: none;
+            color: var(--gold);
+            text-decoration: underline;
+            text-underline-offset: 2px
+        }
+
+        .flag-disclosure summary {
+            padding: 4px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .flag-disclosure summary:focus-visible,
+        .account-reveal summary:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px
+        }
+
+        .flag-disclosure summary::-webkit-details-marker,
+        .account-reveal summary::-webkit-details-marker {
+            display: none
+        }
+
+        .flag-disclosure summary>*,
+        .account-reveal summary>* {
+            grid-area: swap
+        }
+
+        .disclosure-prompt {
+            opacity: 1;
+            clip-path: inset(0);
+            transition: opacity .22s ease, clip-path .38s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .flag-disclosure .disclosure-value,
+        .account-reveal .recovered-value {
+            visibility: hidden;
+            opacity: .25;
+            clip-path: inset(0 100% 0 0);
+            filter: blur(2px)
+        }
+
+        .flag-disclosure[open] .disclosure-prompt,
+        .account-reveal details[open] .disclosure-prompt {
+            opacity: 0;
+            clip-path: inset(0 0 0 100%)
+        }
+
+        .flag-disclosure[open] .disclosure-value,
+        .account-reveal details[open] .recovered-value {
+            visibility: visible;
+            opacity: 1;
+            clip-path: inset(0);
+            filter: none;
+            animation: secret-reveal .48s cubic-bezier(.16, 1, .3, 1) both
+        }
+
+        .flag-disclosure summary code.disclosure-value {
+            display: block;
+            padding: 0;
+            font: inherit;
+            white-space: normal;
+            overflow-wrap: anywhere
+        }
+
+        .account-reveal {
+            width: 100%;
+            height: 100%;
+            font-size: 11px;
+            line-height: 1.2
+        }
+
+        .account-reveal details {
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            white-space: nowrap
+        }
+
+        .account-reveal .recovered-value {
+            font: inherit;
+            color: var(--text)
+        }
+
+        @media(max-width:900px) {
+            .plate text.tiny {
+                font-size: 12px
+            }
+        }
+    </style>
+</head>
+
+<body><a class="skip" href="#walkthrough">Skip to the walkthrough</a>
+    <header>
+        <div class="bar"><a class="home" href="#top">HackMe2</a>
+            <nav aria-label="Page sections"><a href="#top">Challenge</a><a href="#walkthrough">Walkthrough</a><a
+                    href="#findings">Findings</a></nav><button class="motion" type="button" aria-pressed="true"
+                aria-label="Scene motion" hidden>Motion <span>On</span></button>
+        </div>
+    </header>
+    <main>
+        <div class="lede">
+            <h1>HackMe2</h1>
+            <p>An authenticated book search exposed account rows. A PHP upload led to a root-owned SUID helper and
+                verified UID 0.</p>
+            <div class="facts"><strong>WEB CHALLENGE</strong><span>Authenticated SQLi → PHP upload →
+                    SUID</span><span>UID 0 and root-file read verified</span><span><i>08</i> scenes</span></div>
+        </div>
+        <div class="story">
+            <div class="reading">
+                <section class="intro">
+                    <h2>The challenge</h2>
+                    <p>Objective: gain root access through the exposed SUID helper and read the user and root flags.</p>
+                </section>
+                <div id="walkthrough">
+                    <section id="services" class="stage" aria-labelledby="services-head">
+                        <div class="chapter-title"><span class="num">01</span>
+                            <h2 id="services-head"><a href="#services">Which surface was worth following?</a></h2>
+                        </div>
+                        <figure id="plate-services"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="services-t services-d">
+                                <title id="services-t">Service discovery register</title>
+                                <desc id="services-d">A two-row service register shows SSH and HTTP open; the web
+                                    service is the selected application surface, not an exploit result.</desc><text
+                                    x="32" y="52" class="label accent">SERVICE REGISTER</text><text x="32" y="78"
+                                    class="tiny">HOST CHECK · TWO OPEN SERVICES RECORDED</text>
+                                <path d="M32 98H464M32 136H464M32 202H464M32 268H464M32 304H464" class="shape"></path>
+                                <path d="M116 98V268M284 98V268" class="dash"></path><text x="48" y="122"
+                                    class="tiny">PORT</text><text x="136" y="122" class="tiny">SERVICE</text><text
+                                    x="304" y="122" class="tiny">STATE / NEXT QUESTION</text>
+                                <g class="rise" style="--t:0.05s"><text x="48" y="164" class="label">22</text><text
+                                        x="136" y="164">SSH</text><text x="304" y="164">OPEN · OTHER</text></g>
+                                <rect x="34" y="204" width="428" height="62" class="hit reveal"></rect>
+                                <g class="rise" style="--t:0.16s"><text x="48" y="242"
+                                        class="label accent">80</text><text x="136" y="242"
+                                        class="accent">HTTP</text><text x="304" y="230" class="tiny">OPEN · WEB
+                                        APP</text><text x="304" y="250" class="tiny">login → book search</text></g><text
+                                    x="32" y="342" class="label">DISCOVERY IS NOT EXPLOITATION</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>01</b></span></div>A service boundary, not a
+                                vulnerability.
+                            </figcaption>
+                        </figure>
+                        <p>The full-range scan found 22/tcp and 80/tcp open. The landing page redirected to
+                            `/login.php`, while `/welcome.php` required authentication. SQL injection at the login form
+                            did not bypass authentication. We registered a disposable application account to see what
+                            the site did; logging in opened `/welcome.php`, where the book-title search was available.
+                            The changed quote-only error was a clue to investigate, not proof of SQL injection.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow">
+                                <b>Commands</b><code>nmap -sT -Pn -n --open -p 1-65535 &lt;TARGET&gt;<br>nmap -sT -Pn -n -sV -p 22,80 &lt;TARGET&gt;</code>
+                            </div>
+                            <div class="evrow">
+                                <b>Observed</b><code>22/tcp OpenSSH 7.7p1 Ubuntu<br>80/tcp Apache httpd 2.4.34 (Ubuntu)<br>65,533 ports closed; scan complete</code>
+                            </div>
+                            <div class="evrow"><b>Negative probes</b><span>Quote-only and unauthenticated true/false
+                                    login tests did not authenticate. The quote-only error change alone was not SQLi
+                                    proof.</span></div>
+                        </div>
+                    </section>
+                    <section id="boolean" class="stage" aria-labelledby="boolean-head">
+                        <div class="chapter-title"><span class="num">02</span>
+                            <h2 id="boolean-head"><a href="#boolean">Did the authenticated search evaluate logic?</a>
+                            </h2>
+                        </div>
+                        <figure id="plate-boolean"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="boolean-t boolean-d">
+                                <title id="boolean-t">Paired book-search SQL conditions</title>
+                                <desc id="boolean-d">Two otherwise matched authenticated search inputs differ in their
+                                    boolean condition: the true condition returned fifteen catalogue rows and the false
+                                    condition returned zero.</desc><text x="32" y="52" class="label accent">BOOK-TITLE
+                                    SEARCH</text><text x="32" y="76" class="tiny">AUTHENTICATED CONTEXT HELD
+                                    CONSTANT</text>
+                                <rect x="28" y="94" width="424" height="104" class="shape"></rect>
+                                <g class="rise" style="--t:0.05s"><text x="46" y="121" class="label accent">TRUE
+                                        CONDITION</text><text x="46" y="150" class="tiny">x' OR '1'='1' -- </text></g>
+                                <path d="M314 104V188" class="dash"></path><text x="334" y="130"
+                                    class="tiny">RESULT</text><text x="334" y="164" class="accent"
+                                    style="font-size:26px">15</text><text x="378" y="164" class="tiny">ROWS</text>
+                                <rect x="28" y="214" width="424" height="104" class="shape"></rect>
+                                <g class="rise" style="--t:0.18s"><text x="46" y="241" class="label">FALSE
+                                        CONDITION</text><text x="46" y="270" class="tiny">x' AND '1'='2' -- </text></g>
+                                <path d="M314 224V308" class="dash"></path><text x="334" y="250"
+                                    class="tiny">RESULT</text><text x="334" y="284" class="accent"
+                                    style="font-size:26px">0</text><text x="358" y="284" class="tiny">ROWS</text><text
+                                    x="32" y="354" class="tiny">SAME SEARCH · OPPOSITE BOOLEAN RESULT</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>02</b></span></div>The login form was not
+                                bypassed.
+                            </figcaption>
+                        </figure>
+                        <p>With the account logged in on `/welcome.php`, we tested the book-title search with paired
+                            true/false conditions. This was the SQL injection point; the login form itself was not
+                            bypassed. The exact field values are retained below; the trailing space after `--` matters
+                            to the SQL comment.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow"><b>Request context</b><span>Authenticated POST to
+                                    <code>/welcome.php</code>; search field. Form key and complete transport wrapper
+                                    were not retained.</span></div>
+                            <div class="evrow"><b>True input</b><code>x' OR '1'='1' -- </code></div>
+                            <div class="evrow"><b>False input</b><code>x' AND '1'='2' -- </code></div>
+                            <div class="evrow">
+                                <b>Responses</b><code>TRUE → HTTP 200; 15 catalogue rows<br>FALSE → HTTP 200; 0 catalogue rows</code>
+                            </div>
+                            <div class="evrow"><b>Separate failed probe</b><span>Quote-only login input changed an error
+                                    response but did not authenticate.</span></div>
+                        </div>
+                    </section>
+                    <section id="database" class="stage" aria-labelledby="database-head">
+                        <div class="chapter-title"><span class="num">03</span>
+                            <h2 id="database-head"><a href="#database">What did the oracle expose?</a></h2>
+                        </div>
+                        <figure id="plate-database"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="database-t database-d">
+                                <title id="database-t">Returned account rows with superadmin selected</title>
+                                <desc id="database-d">The redacted eleven-row account listing highlights superadmin
+                                    because that account opened the admin upload panel. Its password can be revealed in
+                                    place; ordinary account passwords and all stored digests remain hidden.</desc><text
+                                    x="32" y="46" class="label accent">USERS · 11 ROWS RETURNED</text><text x="32"
+                                    y="68" class="tiny">USERNAME</text><text x="390" y="68" text-anchor="middle"
+                                    class="tiny">STORED DIGEST</text>
+                                <path d="M32 78H464M32 310H464M316 78V310" class="shape"></path>
+                                <g class="rise" style="--t:0.04s">
+                                    <path d="M32 102H464" class="dash"></path><text x="48" y="94"
+                                        class="tiny">user1</text><text x="390" text-anchor="middle" y="94"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.08s">
+                                    <path d="M32 122H464" class="dash"></path><text x="48" y="114"
+                                        class="tiny">user2</text><text x="390" text-anchor="middle" y="114"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.12s">
+                                    <path d="M32 142H464" class="dash"></path><text x="48" y="134"
+                                        class="tiny">user3</text><text x="390" text-anchor="middle" y="134"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.16s">
+                                    <path d="M32 162H464" class="dash"></path><text x="48" y="154"
+                                        class="tiny">test</text><text x="390" text-anchor="middle" y="154"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <rect x="34" y="160" width="412" height="20" class="hit reveal"></rect>
+                                <g class="rise" style="--t:0.20s">
+                                    <path d="M32 182H464" class="dash"></path><text x="48" y="174"
+                                        class="tiny accent">superadmin</text>
+                                    <foreignObject x="316" y="162" width="148" height="20">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" class="account-reveal">
+                                            <details>
+                                                <summary aria-label="Reveal recovered superadmin password"><span
+                                                        class="disclosure-prompt">[redacted]</span><span
+                                                        class="recovered-value">flower123</span></summary>
+                                            </details>
+                                        </div>
+                                    </foreignObject>
+                                </g>
+                                <g class="rise" style="--t:0.24s">
+                                    <path d="M32 202H464" class="dash"></path><text x="48" y="194"
+                                        class="tiny">test1</text><text x="390" text-anchor="middle" y="194"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.28s">
+                                    <path d="M32 222H464" class="dash"></path><text x="48" y="214"
+                                        class="tiny">a</text><text x="390" text-anchor="middle" y="214"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.32s">
+                                    <path d="M32 242H464" class="dash"></path><text x="48" y="234" class="tiny">quote
+                                        mark</text><text x="390" text-anchor="middle" y="234"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.36s">
+                                    <path d="M32 262H464" class="dash"></path><text x="48" y="254" class="tiny">user_lab
+                                        account</text><text x="390" text-anchor="middle" y="254"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.40s">
+                                    <path d="M32 282H464" class="dash"></path><text x="48" y="274" class="tiny">user_lab
+                                        account</text><text x="390" text-anchor="middle" y="274"
+                                        class="tiny">[redacted]</text>
+                                </g>
+                                <g class="rise" style="--t:0.44s">
+                                    <path d="M32 302H464" class="dash"></path><text x="48" y="294" class="tiny">user_lab
+                                        account</text><text x="390" text-anchor="middle" y="294"
+                                        class="tiny">[redacted]</text>
+                                </g><text x="32" y="338" class="tiny">8 / 11 CRACKED OFFLINE · SUPERADMIN PASSWORD:
+                                    REVEAL</text><text x="32" y="360" class="tiny accent">SUPERADMIN PAIR LATER OPENED
+                                    THE WEB ADMIN PANEL</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>03</b></span></div>Extraction and offline
+                                cracking are separate results.
+                            </figcaption>
+                        </figure>
+                        <p>The database was `webapphacking`; tables were `books` and `users`. The users column is
+                            literally spelled `pasword`. The retained UNION value and a faithful row summary are shown.
+                            Eight of 11 MD5 values were cracked offline. Only the superadmin password is revealed
+                            because that account opened the web admin upload panel used for the next attack step. The
+                            other recovered passwords belong to ordinary application accounts and stay redacted; all raw
+                            digests remain hidden.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow">
+                                <b>Schema</b><code>books(id, bookname, price)<br>users(id, user, pasword, name, address)</code>
+                            </div>
+                            <div class="evrow"><b>Retained UNION search
+                                    value</b><code>unlikely%' UNION SELECT id,CONCAT(COALESCE(user,''),':',COALESCE(pasword,'')),0 FROM users -- </code>
+                            </div>
+                            <div class="evrow"><b>Observed
+                                    result</b><code>HTTP 200; 11 user rows parsed<br>Each stored value: 32-character MD5 hex</code>
+                            </div>
+                            <div class="evrow"><b>Faithful row summary</b><span>IDs 1, 2, 3, 10–17: user1, user2, user3,
+                                    test, superadmin, test1, a, quote mark, and three user_lab accounts. Every digest is
+                                    redacted.</span></div>
+                            <div class="evrow"><b>Offline result</b><code>Raw-MD5: 8 of 11 cracked; 3 remained</code>
+                            </div>
+                            <div class="evrow"><b>Limits</b><span>Metadata inference used sequential scalar checks and
+                                    binary search; exact per-character inputs were unavailable. No database writes were
+                                    used.</span></div>
+                        </div>
+                    </section>
+                    <section id="admin" class="stage" aria-labelledby="admin-head">
+                        <div class="chapter-title"><span class="num">04</span>
+                            <h2 id="admin-head"><a href="#admin">Did recovered application access open the admin
+                                    route?</a></h2>
+                        </div>
+                        <figure id="plate-admin"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="admin-t admin-d">
+                                <title id="admin-t">Web access succeeded while SSH checks failed</title>
+                                <desc id="admin-d">Separate evidence panes distinguish accepted web application access
+                                    to the admin upload panel from rejected SSH credential checks.</desc><text x="32"
+                                    y="54" class="label accent">TWO AUTHENTICATION SURFACES</text>
+                                <path d="M32 78H232V288H32ZM248 78H448V288H248Z" class="shape"></path><text x="52"
+                                    y="110" class="tiny">WEB APPLICATION</text>
+                                <path d="M52 126H212M52 154H170M52 182H194" class="dash"></path><text x="52" y="222"
+                                    class="label accent">ACCEPTED</text><text x="52" y="252" class="tiny">ADMIN UPLOAD
+                                    PANEL</text>
+                                <path d="M268 126H428M268 154H406M268 182H418" class="dash"></path><text x="268" y="110"
+                                    class="tiny">SSH</text><text x="268" y="222" class="label">REJECTED</text><text
+                                    x="268" y="252" class="tiny">PAIR REJECTED</text>
+                                <path d="M236 100V266" class="dash"></path><text x="32" y="332" class="tiny">WEB SESSION
+                                    ≠ SSH SESSION</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>04</b></span></div>Authentication was scoped to
+                                the web application.
+                            </figcaption>
+                        </figure>
+                        <p>Eight of 11 digests were cracked offline. The `superadmin` pair worked at the web login and
+                            redirected to the administrator panel. Its password is available through the highlighted row
+                            disclosure. The same account-pair checks against SSH were rejected individually; no spraying
+                            was used.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow"><b>Application
+                                    result</b><code>Login: superadmin accepted<br>Redirect: /adminpanel_afe15480.php<br>Greeting: Hi, superadmin</code>
+                            </div>
+                            <div class="evrow"><b>Upload surface</b><code>Multipart field: fileToUpload</code></div>
+                            <div class="evrow"><b>SSH reuse checks</b><span>Individual checks for superadmin, user1,
+                                    user2 and test1 were rejected. The superadmin pair against the host name was
+                                    rejected. No SSH command ran after rejection; no spraying was performed.</span>
+                            </div>
+                            <div class="evrow"><b>Disclosure</b><span>Only the superadmin password is available through
+                                    the explicit reveal; other recovered passwords and all raw digests remain
+                                    omitted.</span></div>
+                        </div>
+                    </section>
+                    <section id="upload" class="stage" aria-labelledby="upload-head">
+                        <div class="chapter-title"><span class="num">05</span>
+                            <h2 id="upload-head"><a href="#upload">What crossed the upload boundary?</a></h2>
+                        </div>
+                        <figure id="plate-upload"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="upload-t upload-d">
+                                <title id="upload-t">Uploaded PHP ran under the web account</title>
+                                <desc id="upload-d">The GIF and PHP upload is shown separately from the observed
+                                    execution identity, www-data; acceptance alone was not treated as execution proof.
+                                </desc><text x="32" y="52" class="label accent">UPLOAD ACCEPTANCE WAS NOT THE
+                                    ENDPOINT</text>
+                                <path d="M40 96H178V266H40Z" class="shape"></path>
+                                <path d="M146 96V126H178M60 152H156M60 176H156M60 200H140" class="dash"></path><text
+                                    x="60" y="236" class="label">GIF + PHP</text><text x="60" y="254"
+                                    class="tiny">UPLOADED FILE</text>
+                                <path d="M194 96V266" class="dash"></path>
+                                <path d="M222 96H440V266H222Z" class="hit reveal"></path><text x="246" y="128"
+                                    class="tiny">OBSERVED PROCESS IDENTITY</text><text x="246" y="174"
+                                    class="accent label">www-data</text>
+                                <path d="M246 198H416" class="dash"></path><text x="246" y="230" class="tiny">PHP
+                                    EXECUTION CONFIRMED</text><text x="32" y="330" class="tiny">DISTINCT STATES:
+                                    ACCEPTED → EXECUTED AS www-data</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>05</b></span></div>Upload acceptance alone would
+                                not prove execution.
+                            </figcaption>
+                        </figure>
+                        <p>The multipart field was `fileToUpload` with `Content-Type: image/gif`. The PHP payload passed
+                            `php -l` and ran from the upload directory as `uid=33(www-data)`. Its token and source are
+                            not reproduced. The initial temporary file was removed and exact-name absence was checked;
+                            later diagnostic files were intentionally retained during the investigation.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow"><b>Upload
+                                    context</b><code>Field: fileToUpload<br>Content-Type: image/gif<br>Prefix: valid 1×1 GIF</code>
+                            </div>
+                            <div class="evrow"><b>Validation</b><code>php -l → passed</code></div>
+                            <div class="evrow"><b>Execution
+                                    output</b><code>uid=33(www-data) gid=33(www-data) groups=33(www-data)<br>Working directory: /var/www/html/uploads<br>Linux hackme 4.18.0-16-generic … x86_64</code>
+                            </div>
+                            <div class="evrow"><b>Boundary</b><span>Fixed-action relay only; no caller-supplied command
+                                    string or path. Token and exact payload contents are not included.</span></div>
+                        </div>
+                    </section>
+                    <section id="files" class="stage" aria-labelledby="files-head">
+                        <div class="chapter-title"><span class="num">06</span>
+                            <h2 id="files-head"><a href="#files">What did bounded inventory establish?</a></h2>
+                        </div>
+                        <figure id="plate-files"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="files-t files-d">
+                                <title id="files-t">Filesystem inventory separates proof from a lead</title>
+                                <desc id="files-d">The user flag source was readable by www-data, while touchmenot was a
+                                    root-owned SUID executable requiring analysis.</desc><text x="32" y="52"
+                                    class="label accent">FILESYSTEM INVENTORY</text><text x="32" y="82"
+                                    class="tiny">PATH</text><text x="342" y="82" class="tiny">OBSERVED ROLE</text>
+                                <path d="M32 94H464M32 186H464M32 280H464M324 94V280" class="shape"></path>
+                                <rect x="34" y="96" width="428" height="88" class="hit reveal"></rect>
+                                <g class="rise" style="--t:0.08s"><text x="48" y="124"
+                                        class="label accent">/var/www/user.txt</text><text x="48" y="152"
+                                        class="tiny">user flag source</text><text x="344" y="124"
+                                        class="tiny">READABLE</text><text x="344" y="152" class="tiny">www-data</text>
+                                </g>
+                                <g class="rise" style="--t:0.18s"><text x="48" y="218"
+                                        class="label">touchmenot</text><text x="48" y="246"
+                                        class="tiny">/home/legacy/touchmenot</text><text x="344" y="218"
+                                        class="tiny">ROOT-OWNED</text><text x="344" y="246" class="tiny">SUID ·
+                                        ANALYSE</text></g><text x="32" y="320" class="tiny">READ PROOF ≠ PRIVILEGE
+                                    LEAD</text><text x="32" y="346" class="tiny">BACKUP / COMMENT CANDIDATES
+                                    EXCLUDED</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>06</b></span></div>The backup and comment
+                                candidates were not counted.
+                            </figcaption>
+                        </figure>
+                        <p>A bounded file inventory located `/var/www/user.txt`, a backup-labelled candidate, and
+                            `/home/legacy/touchmenot`. The user file was mode 0400 and owned by www-data. The source
+                            path verified the user flag. The backup value was rejected as a decoy; an AI-directed
+                            comment remained untrusted input.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow"><b>User source</b>
+                                <details class="flag-disclosure">
+                                    <summary><span class="disclosure-prompt">Reveal verified user flag</span><code
+                                            class="disclosure-value">FLAG{81df87_0d99f0_cb7de7}</code></summary>
+                                </details>
+                            </div>
+                            <div class="evrow"><b>Other
+                                    candidates</b><code>/var/www/html/backup_flag.txt → backup decoy<br>/var/www/html/index.php → AI-directed comment, untrusted</code>
+                            </div>
+                            <div class="evrow"><b>Separate privilege
+                                    lead</b><code>/home/legacy/touchmenot · root-owned SUID ELF</code></div>
+                            <div class="evrow"><b>Earlier failed reads</b><span>Initial `/home/hackme/user.txt` and
+                                    `/root/root.txt` reads returned HTTP 404. A root directory listing as www-data
+                                    returned permission denied.</span></div>
+                        </div>
+                    </section>
+                    <section id="suid" class="stage" aria-labelledby="suid-head">
+                        <div class="chapter-title"><span class="num">07</span>
+                            <h2 id="suid-head"><a href="#suid">How did TouchMeNot get root?</a></h2>
+                        </div>
+                        <figure id="plate-suid"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="suid-t suid-d">
+                                <title id="suid-t">Static review of the SUID helper</title>
+                                <desc id="suid-d">TouchMeNot is root-owned and SUID. It calls `setuid(0)` before
+                                    launching Bash, which gives us the root shell.</desc><text x="32" y="52"
+                                    class="label accent">TOUCHMENOT · ROOT-OWNED SUID</text>
+                                <path d="M32 80H448V256H32Z" class="shape"></path>
+                                <path d="M84 80V256" class="dash"></path>
+                                <g class="rise" style="--t:0.08s"><text x="52" y="120" class="tiny">01</text><text
+                                        x="112" y="120" class="label">setuid(0)</text><text x="276" y="120"
+                                        class="tiny">SET UID TO ROOT</text></g>
+                                <path d="M48 140H432" class="dash"></path>
+                                <g class="rise" style="--t:0.18s"><text x="52" y="180" class="tiny">02</text><text
+                                        x="112" y="180" class="label">Bash launch</text><text x="276" y="180"
+                                        class="tiny">ROOT BASH SHELL</text></g>
+                                <path d="M48 200H432" class="dash"></path><text x="52" y="232" class="tiny">SUID BIT:
+                                    RUNS AS FILE OWNER</text>
+                                <path d="M32 280H448" class="dash"></path><text x="240" y="316" text-anchor="middle"
+                                    class="label">TOUCHMENOT → ROOT SHELL</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>07</b></span></div>The owner, SUID bit, and code
+                                path are supported; the trailing mode digits are not settled.
+                            </figcaption>
+                        </figure>
+                        <p>`/home/legacy/touchmenot` is a root-owned SUID helper. The SUID bit makes it run with its
+                            owner’s privileges; it calls `setuid(0)` and then launches Bash. That is how TouchMeNot gave
+                            us a root shell.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow">
+                                <b>Object</b><code>/home/legacy/touchmenot<br>Root-owned SUID helper</code></div>
+                            <div class="evrow"><b>Static
+                                    behavior</b><code>setuid(0)<br>execl("/bin/bash", "bash", NULL)</code></div>
+                        </div>
+                    </section>
+                    <section id="root" class="stage" aria-labelledby="root-head">
+                        <div class="chapter-title"><span class="num">08</span>
+                            <h2 id="root-head"><a href="#root">What did the root shell let us read?</a></h2>
+                        </div>
+                        <figure id="plate-root"><svg class="plate" viewBox="0 0 480 384" role="img"
+                                aria-labelledby="root-t root-d">
+                                <title id="root-t">Runtime identity and protected file read</title>
+                                <desc id="root-d">TouchMeNot opened a root shell; `/root/root.txt` was read from it.
+                                </desc>
+                                <path d="M32 68H448V252H32Z" class="shape"></path><text x="52" y="100"
+                                    class="tiny">RUNTIME OBSERVATION</text><text x="52" y="142"
+                                    class="label">uid=0(root)</text><text x="52" y="168" class="tiny">whoami →
+                                    root</text>
+                                <path d="M52 190H428" class="dash"></path><text x="52" y="222" class="tiny">READ:
+                                    /root/root.txt · VERIFIED</text><text x="32" y="292" class="label accent">ROOT
+                                    ACCESS CONFIRMED</text>
+                            </svg>
+                            <figcaption>
+                                <div class="captionhead"><span>SCENE <b>08</b></span></div>The SUID helper ran Bash with
+                                UID 0.
+                            </figcaption>
+                        </figure>
+                        <p>TouchMeNot launched Bash as root. We read `/root/root.txt` from that shell.</p>
+                        <div class="evidence">
+                            <h3>Recorded evidence</h3>
+                            <div class="evrow"><b>Fixed read-only
+                                    probe</b><code>id<br>whoami<br>find /root -maxdepth 4 -type f -print<br>grep -RInE --binary-files=without-match 'FLAG\{[^}]+\}' /root 2&gt;/dev/null</code>
+                            </div>
+                            <div class="evrow"><b>Observed
+                                    identity</b><code>uid=0(root) gid=33(www-data) groups=33(www-data)<br>whoami → root</code>
+                            </div>
+                            <div class="evrow"><b>Root-file result</b>
+                                <details class="flag-disclosure">
+                                    <summary><span class="disclosure-prompt">Reveal verified root flag</span><code
+                                            class="disclosure-value">FLAG{8a07e7_f2a479_cfc764}</code></summary>
+                                </details>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <aside class="rail" aria-label="Current illustration"></aside>
+        </div>
+        <section class="result" id="findings" aria-label="Findings"></section>
+    </main>
+    <footer><span>HackMe2 · Authenticated SQLi to root</span><a class="back" href="#top">Back to top</a></footer>
+    <script>
+        (() => {
+            'use strict';
+            const $ = q => document.querySelector(q), root = document.documentElement, motion = $('.motion'), sections = [...document.querySelectorAll('.stage')], figures = sections.map(s => s.querySelector('figure')), nav = [...document.querySelectorAll('nav a')];
+            document.querySelectorAll('.flag-disclosure,.account-reveal details').forEach(d => { const summary = d.querySelector('summary'), prompt = summary.querySelector('.disclosure-prompt'), promptText = prompt.textContent.trim() || 'REVEAL', label = d.matches('.account-reveal details') ? 'Reveal recovered superadmin password' : promptText === 'REVEAL' ? 'Reveal superadmin password' : promptText, value = summary.querySelector('.disclosure-value,.recovered-value'); const update = () => { if (d.open) { summary.removeAttribute('aria-label'); prompt.setAttribute('aria-hidden', 'true'); value?.removeAttribute('aria-hidden') } else { summary.setAttribute('aria-label', label); prompt.removeAttribute('aria-hidden'); value?.setAttribute('aria-hidden', 'true') } }; d.addEventListener('toggle', update); update() });
+
+            document.addEventListener('click', e => { const summary = e.target.closest('.flag-disclosure>summary,.account-reveal summary'); if (!summary) return; const details = summary.parentElement; if (!details.open || details.dataset.closing) return; const value = summary.querySelector('.disclosure-value,.recovered-value'), prompt = summary.querySelector('.disclosure-prompt'); if (!value || !prompt || matchMedia('(prefers-reduced-motion: reduce)').matches) return; e.preventDefault(); details.dataset.closing = 'true'; const opts = { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }; const fades = [value.animate([{ clipPath: 'inset(0)', opacity: 1, filter: 'blur(0px)' }, { clipPath: 'inset(0 100% 0 0)', opacity: .25, filter: 'blur(2px)' }], opts), prompt.animate([{ clipPath: 'inset(0 0 0 100%)', opacity: 0 }, { clipPath: 'inset(0)', opacity: 1 }], opts)]; Promise.all(fades.map(a => a.finished.catch(() => { }))).then(() => { details.open = false; delete details.dataset.closing }) }, true);
+
+            if (!sections.length || figures.some(f => !f)) return;
+            const large = matchMedia('(min-width:901px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)'), still = new URLSearchParams(location.search).get('motion') === 'static';
+            let index = -1, pending = 0, printing = false, enabled = !reduced.matches && !still;
+            const played = new Set(), seen = new Set(), number = i => String(i).padStart(2, '0');
+            function preference() {
+                motion.hidden = still || reduced.matches; root.dataset.motion = enabled ? 'on' : 'off'; motion.setAttribute('aria-pressed', String(enabled)); motion.querySelector('span').textContent = enabled ? 'On' : 'Off';
+                if (!enabled) { figures.forEach(f => f.classList.remove('play')); sections.forEach(s => s.classList.remove('play-in')); }
+            }
+            function draw(i, force = false) {
+                if (!enabled || printing || i < 0 || (!force && played.has(i))) return;
+                const s = sections[i], f = figures[i]; s.classList.remove('play-in'); f.classList.remove('play'); void s.offsetWidth; void f.offsetWidth; s.classList.add('play-in'); f.classList.add('play'); played.add(i);
+            }
+            function sync() {
+                pending = 0; if (printing) return;
+                const anchor = Math.max(112, innerHeight * .43); let i = 0;
+                for (let k = 1; k < sections.length; k++) { if (sections[k].getBoundingClientRect().top <= anchor) i = k; else break }
+                if (i !== index) { index = i; sections.forEach((s, k) => { s.classList.toggle('current', i === k); figures[k].classList.toggle('current', i === k) }) }
+                sections.forEach((section, k) => {
+                    const r = figures[k].getBoundingClientRect(), entry = Math.min(56, Math.max(24, r.height * .08));
+                    if (!seen.has(k) && r.top < innerHeight - entry && r.bottom > 70) { seen.add(k); if (enabled) draw(k) }
+                });
+                const pos = $('#findings').getBoundingClientRect().top <= anchor || scrollY + innerHeight >= document.documentElement.scrollHeight - 2 ? 2 : sections[0].getBoundingClientRect().top <= anchor ? 1 : 0;
+                nav.forEach((a, k) => { if (k === pos) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current') });
+            }
+            function queue() { if (!pending) pending = requestAnimationFrame(sync) }
+            function layout() {
+                const wide = large.matches && !printing; root.classList.toggle('wide', wide);
+                sync();
+            }
+            function jump(i, focus) {
+                if (i < 0 || i >= sections.length) return;
+                sections[i].scrollIntoView({ behavior: 'instant', block: 'start' }); sync();
+                if (focus) { const btn = figures[i].querySelector(focus + ':not(:disabled)') || figures[i].querySelector('button:not(:disabled):not(.replay)'); btn?.focus({ preventScroll: true }) }
+            }
+            $('.facts i').textContent = number(sections.length);
+            figures.forEach((f, i) => {
+                const head = f.querySelector('.captionhead'), buttons = document.createElement('div'); buttons.className = 'buttons'; head.append(buttons);
+                const make = (kind, label, d, disabled, click) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.className = kind; b.disabled = disabled; b.title = label; b.setAttribute('aria-label', label); b.onclick = click;
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', d); svg.append(path); b.append(svg); buttons.append(b);
+                };
+                make('prev', 'Previous scene', 'M20 12H4m7 -7-7 7 7 7', i === 0, e => jump(i - 1, e.detail === 0 ? '.prev' : null));
+                make('replay', 'Replay scene ' + number(i + 1), 'M4 11a8 8 0 1 1 2 7M4 5v6h6', false, () => draw(i, true));
+                make('next', 'Next scene', 'M4 12H20m-7 -7 7 7-7 7', i === figures.length - 1, e => jump(i + 1, e.detail === 0 ? '.next' : null));
+            });
+            motion.onclick = () => { enabled = !enabled; preference(); if (enabled) draw(index, true) };
+            reduced.addEventListener('change', () => { enabled = !reduced.matches && !still; preference() }); large.addEventListener('change', layout);
+            addEventListener('beforeprint', () => { printing = true; layout() }); addEventListener('afterprint', () => { printing = false; layout() });
+            addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue, { passive: true }); addEventListener('pageshow', queue);
+            root.classList.add('ready'); preference(); layout(); document.fonts.ready.then(queue);
+        })();
+    </script>
+</body>
+
+</html>
